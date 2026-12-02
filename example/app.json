@@ -1,0 +1,12 @@
+{
+  "name": "NitroImagePipelineExample",
+  "modules": [],
+  "harness": {
+    "servers": [
+      {
+        "command": ["bun", "../scripts/fixture-server.ts"],
+        "port": 8082
+      }
+    ]
+  }
+}

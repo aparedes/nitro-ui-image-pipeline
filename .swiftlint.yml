@@ -1,0 +1,15 @@
+included:
+  - ios
+  - example/ios/NitroUI
+
+excluded:
+  - nitrogen/generated
+  - example/.nitro
+  - node_modules
+
+# Nitro's generated bridge headers push a few call sites past the default width.
+line_length:
+  warning: 120
+  error: 200
+  ignores_comments: true
+  ignores_urls: true

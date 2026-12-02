@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "classes": {
+    "NitroImagePipeline": {
+      "android": {
+        "implementation": {
+          "className": "HybridNitroImagePipeline"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNitroImagePipeline"
+        },
+        "language": "swift"
+      }
+    },
+    "PipelineImageView": {
+      "android": {
+        "implementation": {
+          "className": "HybridPipelineImageView"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridPipelineImageView"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}
