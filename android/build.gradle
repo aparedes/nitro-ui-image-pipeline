@@ -4,7 +4,7 @@ dependencies {
   // SDK's Kotlin 2.2 compiler can still read. 3.5+ is built with Kotlin 2.4 and fails
   // ("metadata is 2.4.0, expected 2.2.0").
   implementation("io.coil-kt.coil3:coil:3.4.0")
-  implementation("io.coil-kt.coil3:coil-network-okhttp:3.4.0")
+  implementation("io.coil-kt.coil3:coil-network-okhttp:3.6.3")
   implementation("io.coil-kt.coil3:coil-gif:3.4.0")
   // Routes OkHttp through Cronet. The engine itself is the embedded Cronet the runtime ships.
   implementation("com.google.net.cronet:cronet-okhttp:0.1.1")
