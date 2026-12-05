@@ -77,7 +77,11 @@ compiles it.
   `nitroUI.android.activityInitializer` in `package.json` names `NitroImagePipelineModule`, which
   warms the Coil loader up when the activity is created.
 - The module must resolve the same `nitro-core` / `nitrogen` version as the NitroUI SDK; both are
-  pinned exactly in `package.json`.
+  pinned exactly in `package.json`. `nitro-core` is a regular **dependency**, not a peer — as in
+  the SDK's own packages (`nitro-ui-renderer`, `nitro-ui-glass`). As a `*` peer, apps (which never
+  list `nitro-core`) got npm's `latest` (0.x) and `nitro-ui prepare` refused it; a `>=` range can
+  overshoot to a newer nightly. `nitro-ui-renderer` is peered as `~0.3.0` so an SDK that moves
+  `nitro-core` fails at install; bumping the SDK means bumping both pins and releasing.
 
 ### Development Workflow
 
@@ -188,7 +192,7 @@ Kotlin uses ktfmt's default **Meta** style (2-space blocks, 4-space continuation
 
 ## Requirements
 
-- A NitroUI app (`nitro-ui-renderer` 0.3.0+); building it needs Xcode 27 / Swift 6.4 (iOS) and NDK 29.0.14206865, JDK 17 (Android)
+- A NitroUI app (`nitro-ui-renderer` 0.3.x); building it needs Xcode 27 / Swift 6.4 (iOS) and NDK 29.0.14206865, JDK 17 (Android)
 - Bun (package manager)
 - ktfmt + swiftlint for the native lint hooks (`brew install ktfmt swiftlint`)
 
