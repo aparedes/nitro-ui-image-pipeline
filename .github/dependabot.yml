@@ -1,5 +1,4 @@
 version: 2
-enable-beta-ecosystems: true
 updates:
   - package-ecosystem: 'github-actions'
     directory: '/'
@@ -15,48 +14,28 @@ updates:
     schedule:
       interval: 'daily'
     labels:
-      - 'nitro-core'
-      - 'nitrogen'
       - 'dependencies'
       - 'kotlin'
+    ignore:
+      # Coil 3.5+ is built with a newer Kotlin than the NitroUI SDK can read;
+      # see android/build.gradle.
+      - dependency-name: 'io.coil-kt.coil3:*'
+        versions: ['[3.5,)']
+      # The example's toolchain follows the NitroUI SDK.
+      - dependency-name: 'com.android.application'
+      - dependency-name: 'com.android.library'
+      - dependency-name: 'org.jetbrains.kotlin.android'
 
-  - package-ecosystem: 'bundler'
-    directory: '/example/'
+  # `/` covers the example too: it is a workspace sharing the root bun.lock.
+  - package-ecosystem: 'bun'
+    directory: '/'
     schedule:
       interval: 'daily'
     labels:
-      - 'dependencies'
-      - 'ruby'
-
-  - package-ecosystem: 'npm'
-    directories:
-      - '/example/'
-      - '/'
-    schedule:
-      interval: 'daily'
-    labels:
-      - 'nitro-core'
       - 'dependencies'
       - 'typescript'
-      - 'nitrogen'
-
     ignore:
-      # v10+ of this preset requires conventional-changelog-writer@9, which
-      # @semantic-release/release-notes-generator does not ship yet.
-      - dependency-name: 'conventional-changelog-conventionalcommits'
-        update-types: ['version-update:semver-major']
-
-    groups:
-      react-native-cli:
-        patterns:
-          - '@react-native-community/cli*'
-      babel:
-        patterns:
-          - '@babel/*'
-      react-native:
-        patterns:
-          - '@react-native/*'
-      nitro:
-        patterns:
-          - 'nitrogen'
-          - 'react-native-nitro-modules'
+      # Pinned exactly: these must match the NitroUI SDK and move together.
+      - dependency-name: 'nitro-core'
+      - dependency-name: 'nitrogen'
+      - dependency-name: 'nitro-ui-*'
