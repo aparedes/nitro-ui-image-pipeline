@@ -16,6 +16,7 @@
     "nitro-ui-cli": "0.3.0",
     "nitro-ui-core": "0.3.0",
     "nitro-ui-image-pipeline": "workspace:*",
+    "nitro-ui-navigation": "0.3.0",
     "nitro-ui-renderer": "0.3.0",
     "react": "19.3.0"
   },
