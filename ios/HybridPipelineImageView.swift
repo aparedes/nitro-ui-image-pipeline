@@ -226,16 +226,7 @@ final class HybridPipelineImageView: HybridPipelineImageViewSpec {
 
         let traitScale = imageView.traitCollection.displayScale
         let scale = traitScale > 0 ? traitScale : 1
-        let sizePx: CGSize
-        if let explicitResize {
-            sizePx = CGSize(width: explicitResize.width, height: explicitResize.height)
-        } else {
-            let bounds = imageView.bounds.size
-            // Mounted at zero size (e.g. a flex child before its container
-            // grows): the first real layout calls this again.
-            guard bounds.width > 0, bounds.height > 0 else { return }
-            sizePx = CGSize(width: bounds.width * scale, height: bounds.height * scale)
-        }
+        guard let sizePx = targetSize(scale: scale) else { return }
 
         let next = Signature(url: url, options: pixelOptions(scale: scale, sizePx: sizePx))
         guard next != signature else { return }
@@ -267,16 +258,36 @@ final class HybridPipelineImageView: HybridPipelineImageViewSpec {
             return
         }
         if isNewImage { imageView.image = nil }
+        fetch(request, as: next, scale: scale)
+    }
+
+    /// The bitmap size in pixels to load at: the explicit `resize` when set,
+    /// else the view's bounds. `nil` while there is no size to load at.
+    private func targetSize(scale: CGFloat) -> CGSize? {
+        if let explicitResize {
+            return CGSize(width: explicitResize.width, height: explicitResize.height)
+        }
+        let bounds = imageView.bounds.size
+        // Mounted at zero size (e.g. a flex child before its container
+        // grows): the first real layout calls `reload()` again.
+        guard bounds.width > 0, bounds.height > 0 else { return nil }
+        return CGSize(width: bounds.width * scale, height: bounds.height * scale)
+    }
+
+    /// Loads `request` asynchronously and shows the result, unless `expected`
+    /// is no longer what the view asks for by then.
+    private func fetch(_ request: ImageRequest, as expected: Signature, scale: CGFloat) {
+        let pipeline = HybridNitroImagePipeline.sharedPipeline
         // Cancelling the Task cancels Nuke's request.
         task = Task { @MainActor [weak self] in
             do {
                 let image = try await pipeline.image(for: request)
-                guard !Task.isCancelled, let self, self.signature == next else { return }
+                guard !Task.isCancelled, let self, self.signature == expected else { return }
                 self.display(image, scale: scale)
             } catch {
                 // A load the view cancelled by leaving the window is not a failure.
                 guard !Task.isCancelled, !(error is CancellationError) else { return }
-                guard let self, self.signature == next else { return }
+                guard let self, self.signature == expected else { return }
                 self.onError?.callAndForget(error.localizedDescription)
             }
         }
