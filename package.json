@@ -57,6 +57,9 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
+  "dependencies": {
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8"
+  },
   "devDependencies": {
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/git": "^11.0.1",
@@ -64,7 +67,6 @@
     "@types/react": "19.3.0",
     "conventional-changelog-conventionalcommits": "^10.4.1",
     "lefthook": "^2.3.1",
-    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "nitro-ui-renderer": "0.3.0",
     "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "oxfmt": "^0.81.0",
@@ -74,8 +76,7 @@
     "typescript": "^7.0.2"
   },
   "peerDependencies": {
-    "nitro-core": "*",
-    "nitro-ui-renderer": ">=0.3.0",
+    "nitro-ui-renderer": "~0.3.0",
     "react": "*"
   },
   "overrides": {

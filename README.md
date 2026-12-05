@@ -21,7 +21,7 @@ A high-performance image loading, caching, and processing module for [NitroUI](h
 
 ## Requirements
 
-- A NitroUI app on `nitro-ui-renderer` 0.3.0 or higher
+- A NitroUI app on `nitro-ui-renderer` 0.3.x
 - iOS 16 / Android API 26, the NitroUI minimums
 
 ## Installation
@@ -35,7 +35,10 @@ That is all the linking there is: the NitroUI CLI finds the module among your ap
 (its `nitro.json` says `"environment": "bare"`), generates its bindings and compiles its Swift,
 Kotlin and C++ into the app. Rebuild the app afterwards (`bun run ios` / `bun run android`).
 
-The module must resolve the same `nitro-core` version as the NitroUI SDK your app uses.
+The module depends on the exact `nitro-core` version the NitroUI SDK pins, so your app does not need
+to list `nitro-core` itself. Each NitroUI SDK release that moves to a new `nitro-core` needs a
+matching release of this module; the `nitro-ui-renderer` peer range (`~0.3.0`) makes a mismatch fail
+at install instead of at `nitro-ui prepare`.
 
 ## Usage
 
