@@ -1,5 +1,7 @@
 # nitro-ui-image-pipeline
 
+[![npm](https://img.shields.io/npm/v/nitro-ui-image-pipeline)](https://www.npmjs.com/package/nitro-ui-image-pipeline)
+
 A high-performance image loading, caching, and processing module for [NitroUI](https://github.com/margelo/nitro-ui), built on [Nuke](https://github.com/kean/Nuke) (iOS) and [Coil](https://github.com/coil-kt/coil) (Android).
 
 > [!NOTE]
@@ -277,9 +279,9 @@ no-op. There is no upper bound.
 Implementation: both platforms run the same three box-convolution passes sized to hit the requested
 sigma (the standard three-box Gaussian approximation, accurate to a few percent) — iOS through
 Accelerate's `vImageBoxConvolve_ARGB8888`, Android through a C++ port of that kernel working directly
-on the bitmap's pixels. The two are checked against each other on every CI run and produce
-byte-identical output for the same input. Both clamp at the edges, so blurred images keep their
-borders instead of fading out.
+on the bitmap's pixels. `bun run verify:blur` compiles both for the host and asserts that they
+produce byte-identical output for the same input. Both clamp at the edges, so blurred images keep
+their borders instead of fading out.
 
 ### `setMemoryCacheLimit(bytes)`
 
