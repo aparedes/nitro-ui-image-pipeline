@@ -87,14 +87,13 @@ private constructor(
   // way the size the bitmap was (or wasn't yet) requested for is out of date.
   private var laidOutWidth = 0
   private var laidOutHeight = 0
-  private val layoutListener =
-      View.OnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
-        if (view.width != laidOutWidth || view.height != laidOutHeight) {
-          laidOutWidth = view.width
-          laidOutHeight = view.height
-          reload()
-        }
-      }
+  private val layoutListener = View.OnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+    if (view.width != laidOutWidth || view.height != laidOutHeight) {
+      laidOutWidth = view.width
+      laidOutHeight = view.height
+      reload()
+    }
+  }
 
   init {
     nativeState.bind(this)
@@ -272,32 +271,31 @@ private constructor(
         HybridNitroImagePipeline.buildRequest(context, url, next.options, hardwareResult = true)
     // On the immediate main dispatcher a memory-cache hit completes inside
     // launch(), before the next frame — the clear above is never drawn.
-    job =
-        mainScope.launch {
-          // Synchronous once the shared loader exists; otherwise its (slow)
-          // creation runs on a background thread instead of here on main.
-          val loader = HybridNitroImagePipeline.awaitImageLoader(context)
-          val result = loader.execute(request)
-          // Cancellation normally surfaces as a CancellationException at the
-          // suspension point above, but make it explicit: a load that was
-          // released or replaced while the result was in flight must never
-          // touch the view.
-          if (!isActive || signature != next) return@launch
-          when (result) {
-            is SuccessResult -> {
-              val bitmap = HybridNitroImagePipeline.bitmapOf(result)
-              imageView.setImageBitmap(bitmap)
-              report { onLoad?.callAndForget(bitmap.width.toDouble(), bitmap.height.toDouble()) }
-            }
-            is ErrorResult -> {
-              // Deliberately no URL in the message — signed URLs and query
-              // tokens must not leak into consuming apps' Logcat.
-              val throwable = result.throwable
-              Log.w(TAG, "Failed to load image", throwable)
-              report { onError?.callAndForget(throwable.message ?: throwable.toString()) }
-            }
-          }
+    job = mainScope.launch {
+      // Synchronous once the shared loader exists; otherwise its (slow)
+      // creation runs on a background thread instead of here on main.
+      val loader = HybridNitroImagePipeline.awaitImageLoader(context)
+      val result = loader.execute(request)
+      // Cancellation normally surfaces as a CancellationException at the
+      // suspension point above, but make it explicit: a load that was
+      // released or replaced while the result was in flight must never
+      // touch the view.
+      if (!isActive || signature != next) return@launch
+      when (result) {
+        is SuccessResult -> {
+          val bitmap = HybridNitroImagePipeline.bitmapOf(result)
+          imageView.setImageBitmap(bitmap)
+          report { onLoad?.callAndForget(bitmap.width.toDouble(), bitmap.height.toDouble()) }
         }
+        is ErrorResult -> {
+          // Deliberately no URL in the message — signed URLs and query
+          // tokens must not leak into consuming apps' Logcat.
+          val throwable = result.throwable
+          Log.w(TAG, "Failed to load image", throwable)
+          report { onError?.callAndForget(throwable.message ?: throwable.toString()) }
+        }
+      }
+    }
   }
 
   /**
