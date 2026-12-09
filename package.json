@@ -67,7 +67,7 @@
     "@types/react": "19.3.0",
     "conventional-changelog-conventionalcommits": "^10.4.1",
     "lefthook": "^2.3.1",
-    "nitro-ui-renderer": "0.3.0",
+    "nitro-ui-renderer": "0.5.0",
     "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
@@ -76,7 +76,7 @@
     "typescript": "^7.0.2"
   },
   "peerDependencies": {
-    "nitro-ui-renderer": "~0.3.0",
+    "nitro-ui-renderer": "~0.5.0",
     "react": "*"
   },
   "overrides": {
