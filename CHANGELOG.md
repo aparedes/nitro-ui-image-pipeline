@@ -1,3 +1,9 @@
+## [0.1.3](https://github.com/[secure]/nitro-ui-image-pipeline/compare/v0.1.2...v0.1.3) (2026-12-09)
+
+### 🐛 Bug Fixes
+
+* **deps:** support NitroUI SDK 0.5 ([#11](https://github.com/[secure]/nitro-ui-image-pipeline/issues/11)) ([1f1d346](https://github.com/[secure]/nitro-ui-image-pipeline/commit/1f1d346cb0091f4dc7488c6390cf45bb9d196c12))
+
 ## [0.1.2](https://github.com/[secure]/nitro-ui-image-pipeline/compare/v0.1.1...v0.1.2) (2026-12-05)
 
 ### 🐛 Bug Fixes
