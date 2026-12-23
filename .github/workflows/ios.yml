@@ -77,8 +77,9 @@ concurrency:
 jobs:
   build-and-test:
     name: Harness Tests (iOS)
-    # NitroUI's Swift packages need the Swift 6.4 toolchain (Xcode 27).
-    runs-on: macos-26
+    # NitroUI's Swift packages need the Swift 6.4 toolchain (Xcode 27). The macOS
+    # images don't have it; this one does, as its default Xcode.
+    runs-on: xcode-27
     env:
       # Kill switch. The app still gets built and the job still goes green;
       # only the suite is skipped, with a warning annotation on the run.
@@ -91,11 +92,6 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '>=1.4.0'
-
-      - name: Setup Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: '27'
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -116,11 +112,15 @@ jobs:
         run: bun run nitro-ui ios --build-only
 
       # `nitro-ui test` starts the fixture server itself (`harness.servers` in
-      # `example/app.json`) and boots the simulator if needed.
+      # `example/app.json`) and boots the simulator if needed. The image has an
+      # iPhone 17 for more than one iOS version and `--device` refuses a name that
+      # fits several, so pass the id of the first.
       - name: Run Harness Tests
         if: env.HARNESS_ENABLED == 'true'
         working-directory: example
-        run: bun run nitro-ui test --platform ios --device 'iPhone 17' --skip-build
+        run: |
+          device=$(xcrun simctl list devices available --json | jq -er 'first(.devices[][] | select(.name == "iPhone 17")).udid')
+          bun run nitro-ui test --platform ios --device "$device" --skip-build
 
       - name: Note skipped harness tests
         if: env.HARNESS_ENABLED != 'true'
