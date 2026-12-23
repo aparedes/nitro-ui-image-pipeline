@@ -288,8 +288,26 @@ final class HybridPipelineImageView: HybridPipelineImageViewSpec {
                 // A load the view cancelled by leaving the window is not a failure.
                 guard !Task.isCancelled, !(error is CancellationError) else { return }
                 guard let self, self.signature == expected else { return }
-                self.onError?.callAndForget(error.localizedDescription)
+                self.onError?.callAndForget(Self.message(for: error))
             }
+        }
+    }
+
+    /// What `onError` reports for `error`. Nuke's own errors only have a text
+    /// in their `description` — their `localizedDescription` is the system's
+    /// "The operation couldn't be completed. (Nuke.ImagePipeline.Error error 0.)"
+    /// — and it wraps the error of a failed download, which is the useful one.
+    /// The system's errors are the other way round: their `description` dumps
+    /// everything they carry, including the URL.
+    private static func message(for error: any Error) -> String {
+        switch error {
+        case let error as ImagePipeline.Error:
+            if let cause = error.dataLoadingError { return message(for: cause) }
+            return error.description
+        case let error as DataLoader.Error:
+            return error.description
+        default:
+            return error.localizedDescription
         }
     }
 

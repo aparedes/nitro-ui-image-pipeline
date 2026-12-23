@@ -218,7 +218,7 @@ Every shared NitroUI view prop, plus:
 | `allowUpscale` | `boolean` | `true` | `false` never enlarges a smaller source when producing the bitmap; the view still draws it per `resizeMode` |
 | `resize` | `{ width, height, fit?, allowUpscale? }` | measured | An explicit bitmap size in **pixels**, replacing the measured one. Its own `fit` / `allowUpscale` win over the props above |
 | `onLoad` | `(width, height) => void` | — | The view displayed a bitmap of this size in pixels. Fires again after a reload |
-| `onError` | `(message) => void` | — | The load failed |
+| `onError` | `(message) => void` | — | The load failed. `message` is the platform's text for the cause, such as the HTTP status |
 
 `ref` gives you the native view (`PipelineImageRef`).
 
