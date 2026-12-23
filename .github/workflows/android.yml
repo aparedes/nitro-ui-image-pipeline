@@ -101,6 +101,15 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'ndk;29.0.14206865' 'cmake;3.22.1'
 
+      # The build and the emulator's system image don't fit next to everything
+      # that is preinstalled on the runner ("No space left on device").
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/share/swift /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          find "$ANDROID_HOME/ndk" -mindepth 1 -maxdepth 1 ! -name 29.0.14206865 -exec sudo rm -rf {} +
+          df -h /
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
@@ -109,9 +118,11 @@ jobs:
         working-directory: example
         run: bun run nitro-ui prepare
 
+      # Only for the emulator's architecture: the default compiles the runtime's
+      # C++ for arm64 as well, at about twice the time and disk space.
       - name: Build Android APK
         working-directory: example
-        run: bun run nitro-ui android --build-only
+        run: bun run nitro-ui android --build-only --abi x86_64
 
       # `nitro-ui test` starts the fixture server itself (`harness.servers` in
       # `example/app.json`) and reverses its port onto the emulator.
