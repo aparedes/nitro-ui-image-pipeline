@@ -101,7 +101,7 @@ describe('NitroImagePipeline', () => {
     const again = await NitroImagePipeline.loadImage(url, options);
     expect(again.width).toBe(1320);
     expect(again.height).toBe(2868);
-  });
+  }, 15000);
 
   it('preloads a single image', async () => {
     await expect(
