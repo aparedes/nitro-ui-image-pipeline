@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, it } from 'nitro-ui-harness';
-import { NitroImagePipeline } from 'nitro-ui-image-pipeline';
+import { NitroImagePipeline, type Options } from 'nitro-ui-image-pipeline';
 
 import {
   CHECKER_URL,
+  gradientOnceUrl,
   GRADIENT_URL as VALID_URL,
   INVALID_URL,
 } from './fixture-urls';
@@ -85,6 +86,21 @@ describe('NitroImagePipeline', () => {
       cache: 'memory',
     });
     expect(image).toBeDefined();
+  });
+
+  it('keeps a full-screen bitmap in the memory cache', async () => {
+    // 15 MB, the size of an iPhone Pro Max screen. The server answers this url
+    // once, so the second load fails unless the cache kept the bitmap. Nuke's
+    // default refuses anything over a tenth of the cache's limit (13.4 MB).
+    const url = gradientOnceUrl();
+    const options: Options = {
+      cache: 'memory',
+      resize: { width: 1320, height: 2868 },
+    };
+    await NitroImagePipeline.loadImage(url, options);
+    const again = await NitroImagePipeline.loadImage(url, options);
+    expect(again.width).toBe(1320);
+    expect(again.height).toBe(2868);
   });
 
   it('preloads a single image', async () => {

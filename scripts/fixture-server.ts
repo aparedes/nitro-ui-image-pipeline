@@ -24,13 +24,16 @@ const FIXTURES = new URL('../example/fixtures/', import.meta.url).pathname;
 // Only these are servable — the path is never joined with untrusted input.
 const IMAGES = ['gradient-200.png', 'checker-200.png'] as const;
 
+// The `?once=<id>` requests answered so far.
+const answered = new Set<string>();
+
 const server = Bun.serve({
   port: PORT,
   // Bound to loopback: the simulator and (via adb reverse) the emulator reach
   // it, nothing else on the network does.
   hostname: '127.0.0.1',
   async fetch(request) {
-    const { pathname } = new URL(request.url);
+    const { pathname, searchParams } = new URL(request.url);
 
     if (pathname === '/health') {
       return new Response('ok', { status: 200 });
@@ -38,9 +41,16 @@ const server = Bun.serve({
 
     const name = pathname.slice(1);
     if ((IMAGES as readonly string[]).includes(name)) {
+      // `?once=<id>` is answered a single time, so a suite can tell an image
+      // that came from a cache from one that was downloaded again.
+      const once = searchParams.get('once');
+      if (once !== null) {
+        if (answered.has(once)) return new Response('Gone', { status: 410 });
+        answered.add(once);
+      }
       // `?delay=<ms>` holds the response back, so a suite can make one load
       // reliably finish after another (capped so a typo can't hang a run).
-      const delay = Number(new URL(request.url).searchParams.get('delay'));
+      const delay = Number(searchParams.get('delay'));
       if (delay > 0) await Bun.sleep(Math.min(delay, 10000));
       const image = file(FIXTURES + name);
       return new Response(image, {

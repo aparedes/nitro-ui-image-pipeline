@@ -291,7 +291,8 @@ their borders instead of fading out.
 
 Caps the in-memory cache of decoded bitmaps at `bytes`, evicting least-recently-used entries
 immediately if the cache is currently larger. Pass `0` to disable in-memory caching entirely — the
-disk cache keeps working. Synchronous; throws on negative or non-finite values.
+disk cache keeps working. Synchronous; throws on negative or non-finite values. On iOS a single
+bitmap may take up to half of the cap; a larger one is not kept in memory.
 
 ```ts
 // Keep at most 32 MB of decoded bitmaps in RAM

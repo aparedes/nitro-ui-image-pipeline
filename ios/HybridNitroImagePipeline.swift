@@ -29,9 +29,17 @@ final class HybridNitroImagePipeline: HybridNitroImagePipelineSpec {
         // 128 MB still holds ~10 full-screen bitmaps or hundreds of list
         // thumbnails, and the LRU cache keeps trimming itself on memory
         // warnings and when the app enters the background.
-        configuration.imageCache = ImageCache(
+        let imageCache = ImageCache(
             costLimit: min(ImageCache.defaultCostLimit, 128 * 1024 * 1024)
         )
+        // Nuke refuses a bitmap that takes more than this share of the limit,
+        // 10% by default: 13.4 MB here, less than one full-screen bitmap on a
+        // Pro Max (15.1 MB), and far less after `setMemoryCacheLimit(32 MB)`.
+        // Such an image was decoded again every time it was shown. With half
+        // the limit it fits in both cases, and a single huge bitmap still
+        // can't push everything else out.
+        imageCache.entryCostLimit = 0.5
+        configuration.imageCache = imageCache
         // Nuke decodes on a serial queue by default, so a screenful of new
         // list cells is decoded one image at a time however many cores the
         // device has. Decode in parallel instead — capped so a burst of
