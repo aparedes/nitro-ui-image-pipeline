@@ -98,6 +98,10 @@ private constructor(
   init {
     nativeState.bind(this)
     imageView.scaleType = ImageView.ScaleType.CENTER_CROP
+    // CENTER_CROP draws a bitmap whose proportions differ from the view's past the view's bounds —
+    // with `allowUpscale: false`, or after a resize until the new size has loaded — and the
+    // renderer's containers don't clip their children. The iOS view sets `clipsToBounds` for this.
+    imageView.cropToPadding = true
     imageView.addOnAttachStateChangeListener(attachListener)
     imageView.addOnLayoutChangeListener(layoutListener)
   }
