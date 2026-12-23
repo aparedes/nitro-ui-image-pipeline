@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - '.github/workflows/static-checks.yml'
+      - 'nitrogen/generated/**'
       - '**/*.ts'
       - '**/*.tsx'
       - '**/*.js'
@@ -20,6 +21,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/static-checks.yml'
+      - 'nitrogen/generated/**'
       - '**/*.ts'
       - '**/*.tsx'
       - '**/*.js'
