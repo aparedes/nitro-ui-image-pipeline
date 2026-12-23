@@ -12,19 +12,20 @@ import java.util.WeakHashMap
  * released while they are far off-screen and loaded again before they scroll back in.
  *
  * Detaching already releases an image, but a lot of off-screen views stay attached: every cell of a
- * `ScrollView` grid, a horizontal carousel inside a vertical list. Each of those would otherwise
- * keep its bitmap for as long as it is mounted.
+ * `ScrollView` grid, a horizontal carousel inside a vertical list, and everything on a screen that
+ * another one covers or on an inactive tab, which the renderer's navigation only hides. Each of
+ * those would otherwise keep its bitmap for as long as it is mounted.
  *
  * "Near" means within [ENTER_MARGIN] window sizes of the window on any side; a near view only
  * counts as far again once it is more than [EXIT_MARGIN] away, so a view sitting on the edge
- * doesn't flip on every scroll event.
+ * doesn't flip on every scroll event. A view that is gone is far, wherever it is.
  *
- * Scrolls and layouts are checked right away. A move by anything else — a transform, a
- * native-driver animation — is checked within [DRAW_CHECK_DELAY_MS] of the frame that drew it, at
- * most that often while frames keep coming, and never while nothing draws. The same check corrects
- * a first decision `track()` made before the view's final position was applied. Known limit: the
- * extent tested is the untransformed size, so a scaled view is judged by its unscaled size, which
- * the one-window margin absorbs.
+ * Scrolls, layouts and views being shown again are checked right away. A move by anything else — a
+ * transform, a native-driver animation — is checked within [DRAW_CHECK_DELAY_MS] of the frame that
+ * drew it, at most that often while frames keep coming, and never while nothing draws. The same
+ * check corrects a first decision `track()` made before the view's final position was applied.
+ * Known limit: the extent tested is the untransformed size, so a scaled view is judged by its
+ * unscaled size, which the one-window margin absorbs.
  *
  * One tracker per window, with a single scroll, layout and pre-draw listener for all of its views,
  * so a hundred images cost one pass over a hundred positions per scroll event rather than a hundred
@@ -138,8 +139,11 @@ internal class ViewportTracker private constructor(root: View) {
     }
   }
 
-  /** Whether [view] overlaps the window grown by [margin] window sizes on every side. */
+  /**
+   * Whether [view] isn't gone and overlaps the window grown by [margin] window sizes on every side.
+   */
   private fun isNear(view: View, margin: Float): Boolean {
+    if (isGone(view)) return false
     val root = root.get() ?: return true
     val width = root.width
     val height = root.height
@@ -154,6 +158,24 @@ internal class ViewportTracker private constructor(root: View) {
         left < width + marginX &&
         top + view.height > -marginY &&
         top < height + marginY
+  }
+
+  /**
+   * Whether [view] or one of its ancestors is gone, which is how the renderer's navigation hides a
+   * screen. Gone views keep their position, so that can't tell.
+   *
+   * A gone view that is animating doesn't count: its parent draws it until the animation ends, so a
+   * screen fades out under the one pushed over it. The frame after that is checked like any other.
+   * Nor does an invisible one: a transition draws a shared element itself and makes the view
+   * invisible meanwhile, and Android does the same to the whole window in the background.
+   */
+  private fun isGone(view: View): Boolean {
+    var current: View? = view
+    while (current != null) {
+      if (current.visibility == View.GONE && current.animation == null) return true
+      current = current.parent as? View
+    }
+    return false
   }
 
   companion object {

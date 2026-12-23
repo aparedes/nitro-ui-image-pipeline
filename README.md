@@ -64,7 +64,8 @@ function Avatar({ url }: { url: string }) {
 
 Everything after mount happens natively: the view starts loading when it is attached and laid
 out, reloads when its size changes, cancels when it is detached, and (on Android) drops its bitmap
-when it scrolls far off screen and takes it back from the memory cache when it comes near again.
+when it scrolls far off screen or its screen is hidden — covered by another one, or on an inactive
+tab — and takes it back from the memory cache when it comes near or is shown again.
 A recycled list cell that gets a new `url` is cleared immediately, so it never flashes its previous
 image. No JavaScript runs per image unless you pass `onLoad` / `onError`.
 
