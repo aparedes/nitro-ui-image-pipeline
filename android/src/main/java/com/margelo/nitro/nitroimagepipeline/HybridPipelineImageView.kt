@@ -26,9 +26,10 @@ import kotlinx.coroutines.launch
  *
  * The load starts once the view is attached, near the visible part of its window (see
  * [ViewportTracker]) and laid out — at its laid-out size — and nothing crosses into JS for it
- * unless `onLoad`/`onError` are set. Detaching, or scrolling far off-screen while still attached,
- * cancels the request and releases the bitmap; the decoded image stays in the shared memory/disk
- * caches, so a recycled list cell that comes back shows it again right away.
+ * unless `onLoad`/`onError` are set. Detaching, or scrolling far off-screen or being hidden with
+ * its screen while still attached, cancels the request and releases the bitmap; the decoded image
+ * stays in the shared memory/disk caches, so a recycled list cell that comes back shows it again
+ * right away.
  *
  * `blur` and `bitmapCornerRadius` are in points (dp); the view converts them to the pixel-based
  * [Options] of the shared request builder with the display density, so cache keys match an
@@ -98,6 +99,10 @@ private constructor(
   init {
     nativeState.bind(this)
     imageView.scaleType = ImageView.ScaleType.CENTER_CROP
+    // CENTER_CROP draws a bitmap whose proportions differ from the view's past the view's bounds —
+    // with `allowUpscale: false`, or after a resize until the new size has loaded — and the
+    // renderer's containers don't clip their children. The iOS view sets `clipsToBounds` for this.
+    imageView.cropToPadding = true
     imageView.addOnAttachStateChangeListener(attachListener)
     imageView.addOnLayoutChangeListener(layoutListener)
   }

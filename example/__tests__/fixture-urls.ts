@@ -24,6 +24,16 @@ export const slowCheckerUrl = (ms: number): string =>
   `${CHECKER_URL}?delay=${ms}`;
 
 /**
+ * The gradient, at a URL the server answers only once: a second load can only
+ * succeed from a cache. Every call returns a new URL.
+ */
+export const gradientOnceUrl = (): string =>
+  `${GRADIENT_URL}?once=${Date.now()}-${Math.random()}`;
+
+/** A file the server doesn't have: it answers with status 404. */
+export const MISSING_URL = `${HOST}/missing.png`;
+
+/**
  * `.invalid` is reserved by RFC 2606 and can never resolve, so this fails
  * without touching the network at all.
  */

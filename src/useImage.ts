@@ -1,5 +1,5 @@
 import type { Image } from 'nitro-ui-renderer/hybrids';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { NitroImagePipeline } from './specs/NitroImagePipeline.nitro';
 import type { CacheOption } from './types/CacheOption';
@@ -22,6 +22,8 @@ type Result =
       image: undefined;
       error: Error;
     };
+
+const LOADING: Result = { image: undefined, error: undefined };
 
 /**
  * A hook to asynchronously load an image from `url` through the pipeline
@@ -75,11 +77,13 @@ export function useImage({
    */
   enabled?: boolean;
 }): Result {
-  const [image, setImage] = useState<Result>({
-    image: undefined,
-    error: undefined,
-  });
-  const loadedUrlRef = useRef(url);
+  const [loaded, setLoaded] = useState({ url, result: LOADING });
+  // Only reset to the loading state when the URL changes; for same-URL param
+  // tweaks (blur/cornerRadius/cache) keep showing the current image until the
+  // new variant resolves, to avoid flashing empty. This is done while rendering
+  // because React then starts the render over, whereas an effect only runs
+  // after the previous image was shown for the new URL.
+  if (loaded.url !== url) setLoaded({ url, result: LOADING });
 
   // Split the option into primitives so an inline `{ topLeft: 24, ... }`
   // literal (new identity every render) doesn't re-trigger the effect.
@@ -98,13 +102,6 @@ export function useImage({
 
   useEffect(() => {
     let cancelled = false;
-    // Only reset to the loading state when the URL changes; for same-URL
-    // param tweaks (blur/cornerRadius/cache) keep showing the current image
-    // until the new variant resolves, to avoid flashing empty.
-    if (loadedUrlRef.current !== url) {
-      loadedUrlRef.current = url;
-      setImage({ image: undefined, error: undefined });
-    }
 
     if (enabled) {
       (async () => {
@@ -127,12 +124,12 @@ export function useImage({
           });
 
           if (!cancelled) {
-            setImage({ image: result, error: undefined });
+            setLoaded({ url, result: { image: result, error: undefined } });
           }
         } catch (e) {
           const error = e instanceof Error ? e : new Error(`${e}`);
           if (!cancelled) {
-            setImage({ image: undefined, error: error });
+            setLoaded({ url, result: { image: undefined, error: error } });
           }
         }
       })();
@@ -158,5 +155,5 @@ export function useImage({
     enabled,
   ]);
 
-  return image;
+  return loaded.result;
 }

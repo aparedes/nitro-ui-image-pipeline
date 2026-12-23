@@ -1,8 +1,15 @@
+import { Platform } from 'nitro-ui-core';
 import { describe, expect, fn, it, render, waitFor } from 'nitro-ui-harness';
 import { PipelineImage, type ResizeFit } from 'nitro-ui-image-pipeline';
+import { Activity } from 'react';
 
 import { fitGeometry } from './fit-geometry';
-import { CHECKER_URL, GRADIENT_URL, INVALID_URL } from './fixture-urls';
+import {
+  CHECKER_URL,
+  GRADIENT_URL,
+  INVALID_URL,
+  MISSING_URL,
+} from './fixture-urls';
 
 type Size = { width: number; height: number };
 
@@ -136,6 +143,46 @@ describe('PipelineImage', () => {
       timeout: 10000,
     });
   }, 15000);
+
+  it('tells onError why the load failed', async () => {
+    const onError = fn();
+    await render(
+      <PipelineImage
+        url={MISSING_URL}
+        layout={{ width: 40, height: 40 }}
+        onError={onError}
+      />,
+    );
+    await waitFor(() =>
+      expect(onError).toHaveBeenCalledWith(expect.stringContaining('404')),
+    );
+  });
+
+  // Android only: there, NitroUI's navigation keeps the views of a covered
+  // screen or an inactive tab attached and hides them, as <Activity> does. On
+  // iOS it takes them out of the window.
+  const onAndroid = Platform.OS === 'android' ? it : it.skip;
+  onAndroid('releases its bitmap while it is hidden', async () => {
+    const onLoad = fn();
+    const screen = (mode: 'visible' | 'hidden') => (
+      <Activity mode={mode}>
+        <PipelineImage
+          url={GRADIENT_URL}
+          layout={{ width: 40, height: 40 }}
+          onLoad={onLoad}
+        />
+      </Activity>
+    );
+    const { rerender } = await render(screen('visible'));
+    await waitFor(() => expect(onLoad).toHaveBeenCalledTimes(1));
+    await rerender(screen('hidden'));
+    await new Promise<void>((resolve) => {
+      setTimeout(() => resolve(), 500);
+    });
+    await rerender(screen('visible'));
+    // It only loads again if it had let go of the bitmap.
+    await waitFor(() => expect(onLoad).toHaveBeenCalledTimes(2));
+  });
 
   it('does not load without a url', async () => {
     const onLoad = fn();

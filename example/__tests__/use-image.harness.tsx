@@ -2,7 +2,11 @@ import { describe, expect, it, render, waitFor } from 'nitro-ui-harness';
 import { useImage } from 'nitro-ui-image-pipeline';
 import { useEffect, useState } from 'react';
 
-import { GRADIENT_URL as VALID_URL, INVALID_URL } from './fixture-urls';
+import {
+  CHECKER_URL,
+  GRADIENT_URL as VALID_URL,
+  INVALID_URL,
+} from './fixture-urls';
 
 type State = 'loading' | 'loaded' | 'error';
 
@@ -13,7 +17,7 @@ function TestComponent({
 }: {
   url: string;
   enabled?: boolean;
-  onState: (state: State) => void;
+  onState: (state: State, url: string) => void;
 }) {
   const result = useImage({ url, enabled });
   const state: State = result.error
@@ -22,8 +26,8 @@ function TestComponent({
       ? 'loaded'
       : 'loading';
   useEffect(() => {
-    onState(state);
-  }, [onState, state]);
+    onState(state, url);
+  }, [onState, state, url]);
   return null;
 }
 
@@ -68,6 +72,24 @@ describe('useImage hook', () => {
     // longer than waitFor's default to report.
     await waitFor(() => expect(states).toContain('error'), { timeout: 10000 });
   }, 15000);
+
+  it('never shows the previous image under a new url', async () => {
+    const commits: string[] = [];
+    const onState = (state: State, url: string) =>
+      void commits.push(`${url} ${state}`);
+    const { rerender } = await render(
+      <TestComponent url={VALID_URL} onState={onState} />,
+    );
+    await waitFor(() => expect(commits).toContain(`${VALID_URL} loaded`));
+    await rerender(<TestComponent url={CHECKER_URL} onState={onState} />);
+    await waitFor(() => expect(commits).toContain(`${CHECKER_URL} loaded`));
+    expect(commits).toEqual([
+      `${VALID_URL} loading`,
+      `${VALID_URL} loaded`,
+      `${CHECKER_URL} loading`,
+      `${CHECKER_URL} loaded`,
+    ]);
+  });
 
   it('does not load while enabled is false', async () => {
     const { states, onState } = recorder();

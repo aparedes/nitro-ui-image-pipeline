@@ -105,7 +105,7 @@ compiles it.
 | `ios/HybridNitroImagePipeline.swift` / `android/.../HybridNitroImagePipeline.kt` | The pipeline: Nuke / Coil setup, request building, caches. Returns the renderer's `HybridImage` |
 | `ios/HybridPipelineImageView.swift` / `android/.../HybridPipelineImageView.kt` | The native view: loads at its laid-out size on attach, reloads on resize, cancels on detach; props are points, converted to pixels natively; identical requests are deduplicated by a signature |
 | `ios/PipelineUIImageView.swift` | `UIImageView` subclass that reports window and size changes to the hybrid |
-| `android/.../ViewportTracker.kt` | Android only: one scroll, layout and pre-draw listener per window that tells a view when it goes far off-screen (release) or comes near (reload); moves by a transform alone are re-checked within `DRAW_CHECK_DELAY_MS` of the drawn frame |
+| `android/.../ViewportTracker.kt` | Android only: one scroll, layout and pre-draw listener per window that tells a view when it goes far off-screen or is hidden with its screen (release) and when it comes near or is shown again (reload); moves by a transform alone are re-checked within `DRAW_CHECK_DELAY_MS` of the drawn frame |
 | `android/.../NitroImagePipelineModule.kt` | `NitroActivityInitializer` that warms the image loader |
 | `ios/GaussianBlur.swift` | iOS blur kernel (Accelerate) — no UIKit/Nuke, so `scripts/verify-blur.swift` can compile it on the host |
 | `ios/GaussianBlurProcessor.swift` | UIImage + Nuke `ImageProcessing` plumbing around that kernel |

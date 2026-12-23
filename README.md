@@ -64,7 +64,8 @@ function Avatar({ url }: { url: string }) {
 
 Everything after mount happens natively: the view starts loading when it is attached and laid
 out, reloads when its size changes, cancels when it is detached, and (on Android) drops its bitmap
-when it scrolls far off screen and takes it back from the memory cache when it comes near again.
+when it scrolls far off screen or its screen is hidden — covered by another one, or on an inactive
+tab — and takes it back from the memory cache when it comes near or is shown again.
 A recycled list cell that gets a new `url` is cleared immediately, so it never flashes its previous
 image. No JavaScript runs per image unless you pass `onLoad` / `onError`.
 
@@ -217,7 +218,7 @@ Every shared NitroUI view prop, plus:
 | `allowUpscale` | `boolean` | `true` | `false` never enlarges a smaller source when producing the bitmap; the view still draws it per `resizeMode` |
 | `resize` | `{ width, height, fit?, allowUpscale? }` | measured | An explicit bitmap size in **pixels**, replacing the measured one. Its own `fit` / `allowUpscale` win over the props above |
 | `onLoad` | `(width, height) => void` | — | The view displayed a bitmap of this size in pixels. Fires again after a reload |
-| `onError` | `(message) => void` | — | The load failed |
+| `onError` | `(message) => void` | — | The load failed. `message` is the platform's text for the cause, such as the HTTP status |
 
 `ref` gives you the native view (`PipelineImageRef`).
 
@@ -290,7 +291,8 @@ their borders instead of fading out.
 
 Caps the in-memory cache of decoded bitmaps at `bytes`, evicting least-recently-used entries
 immediately if the cache is currently larger. Pass `0` to disable in-memory caching entirely — the
-disk cache keeps working. Synchronous; throws on negative or non-finite values.
+disk cache keeps working. Synchronous; throws on negative or non-finite values. On iOS a single
+bitmap may take up to half of the cap; a larger one is not kept in memory.
 
 ```ts
 // Keep at most 32 MB of decoded bitmaps in RAM
